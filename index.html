@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Miqaat Calendar — Hijri dates and miqaats</title>
+<meta name="description" content="Misri Hijri calendar with Gregorian dates, the year's miqaats, urus mubarak dates and a date converter.">
+<meta name="theme-color" content="#0f3d3a">
+<script>try { document.documentElement.setAttribute('data-theme', localStorage.getItem('mc.theme') || 'emerald'); } catch (e) {}</script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Miqaat">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<a class="skip" href="#app">Skip to content</a>
+<div id="offline" role="status" hidden>You are offline — the calendar still works.</div>
+<header class="top">
+  <a class="brand" href="#/"><img src="assets/icon.svg" alt="" width="36" height="36"><span>Miqaat Calendar<small>Hijri dates and miqaats</small></span></a>
+  <button type="button" id="menuBtn" class="burger" aria-expanded="false" aria-controls="mainNav"><span aria-hidden="true">☰</span> Menu</button>
+  <nav id="mainNav" aria-label="Main">
+    <a href="#/" data-key="">Today</a>
+    <a href="#/month" data-key="month">Calendar</a>
+    <a href="#/miqaats" data-key="miqaats">Miqaats</a>
+    <a href="#/convert" data-key="convert">Date Converter</a>
+  </nav>
+  <button type="button" id="installBtn" hidden><span aria-hidden="true">⤓</span> Install app</button>
+  <div class="theme">
+    <button type="button" id="themeBtn" aria-haspopup="true" aria-expanded="false" aria-controls="themeMenu"><span aria-hidden="true">◐</span> Theme</button>
+    <div id="themeMenu" role="menu" hidden></div>
+  </div>
+</header>
+<main id="app" tabindex="-1"></main>
+<footer class="foot">Dates follow the Misri (tabular) Hijri calendar. The Hijri day begins at Maghrib on the evening before.<div id="sisters"></div></footer>
+<nav id="tabs" aria-label="Sections" class="tabs-4">
+  <a href="#/" data-key=""><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span>Today</span></a>
+  <a href="#/month" data-key="month"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Calendar</span></a>
+  <a href="#/miqaats" data-key="miqaats"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14M5 9h14M5 14h14M5 19h9"/></svg><span>Miqaats</span></a>
+  <a href="#/convert" data-key="convert"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg><span>Convert</span></a>
+</nav>
+<div id="updateBar" role="status" hidden>A new version is ready. <button type="button" id="updateBtn">Reload</button></div>
+<div id="iosHint" hidden>To install on iPhone or iPad: tap <b>Share</b>, then <b>Add to Home Screen</b>. <button type="button" id="iosHintClose" aria-label="Dismiss">×</button></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="js/config.js"></script>
+<script src="js/hijri.js"></script>
+<script src="js/miqaats.js"></script>
+<script src="js/shell.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
