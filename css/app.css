@@ -94,3 +94,6 @@ i.dot-night { background: #3d3570; }
   .fld-row .fld { flex: 1 1 40%; }
 }
 @media print { .cal-head .btn, .view-bar, .filters, .hero .btn { display: none !important; } }
+
+/* Reference link under an entry */
+.ref-link { display: inline-block; margin-top: 4px; font-size: .85rem; font-weight: 600; white-space: nowrap; }

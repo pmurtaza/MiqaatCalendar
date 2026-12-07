@@ -47,7 +47,7 @@
   }
   function when(q, g) { return q.n ? 'After Maghrib on ' + gShort(g) : gShort(g); }
   function item(q, g, extra) {
-    return '<li class="mq mq-' + q.k + '"><div><b>' + esc(q.t) + '</b>' + (q.x ? '<span>' + esc(q.x) + '</span>' : '') +
+    return '<li class="mq mq-' + q.k + '"><div><b>' + esc(q.t) + '</b>' + (q.x ? '<span>' + esc(q.x) + '</span>' : '') + (q.r ? '<a class="ref-link" target="_blank" rel="noopener" href="' + esc(q.r) + '">Reference ↗</a>' : '') +
       (q.y ? '<span>' + q.y + ' H</span>' : '') + (g ? '<span class="mq-when">' + esc(when(q, g)) + (extra || '') + '</span>' : '') +
       '</div><div class="tags">' + tags(q) + '</div></li>';
   }
@@ -157,7 +157,7 @@
     if (list.view === 'table') {
       out.innerHTML = '<div class="table-wrap"><table class="duat-table mq-table"><thead><tr><th>Hijri date</th><th>Miqaat</th><th>Type</th><th>' + list.y + ' H falls on</th></tr></thead><tbody>' +
         rs.map(function (r) {
-          return '<tr><td class="num-cell">' + r.q.d + ' ' + esc(mShort(r.q.m)) + '</td><th scope="row">' + esc(r.q.t) + (r.q.x ? '<span>' + esc(r.q.x) + '</span>' : '') + '</th><td>' +
+          return '<tr><td class="num-cell">' + r.q.d + ' ' + esc(mShort(r.q.m)) + '</td><th scope="row">' + esc(r.q.t) + (r.q.x ? '<span>' + esc(r.q.x) + '</span>' : '') + (r.q.r ? '<a class="ref-link" target="_blank" rel="noopener" href="' + esc(r.q.r) + '">Reference ↗</a>' : '') + '</th><td>' +
             LABEL[r.q.k] + (r.q.n ? ' (night)' : '') + '</td><td>' + (r.g ? esc(when(r.q, r.g)) : '—') + '</td></tr>';
         }).join('') + '</tbody></table></div>';
       return;
@@ -165,7 +165,7 @@
     var html = '', cur = 0;
     rs.forEach(function (r) {
       if (r.q.m !== cur) { if (cur) html += '</ul>'; cur = r.q.m; html += '<h2 class="mq-month"><a href="#/month/' + list.y + '/' + cur + '">' + esc(mName(cur)) + '</a></h2><ul class="mqs dated">'; }
-      html += '<li class="mq mq-' + r.q.k + '"><span class="mq-day">' + r.q.d + '</span><div><b>' + esc(r.q.t) + '</b>' + (r.q.x ? '<span>' + esc(r.q.x) + '</span>' : '') +
+      html += '<li class="mq mq-' + r.q.k + '"><span class="mq-day">' + r.q.d + '</span><div><b>' + esc(r.q.t) + '</b>' + (r.q.x ? '<span>' + esc(r.q.x) + '</span>' : '') + (r.q.r ? '<a class="ref-link" target="_blank" rel="noopener" href="' + esc(r.q.r) + '">Reference ↗</a>' : '') +
         '<span class="mq-when">' + (r.g ? esc(when(r.q, r.g)) : 'This month has 29 days in ' + list.y + ' H') + '</span></div><div class="tags">' + tags(r.q) + '</div></li>';
     });
     out.innerHTML = html + '</ul>';
