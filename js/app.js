@@ -230,7 +230,7 @@
     if (d.year) { list.y += +d.year; return renderList(); }
     if (d.f) { list.f = d.f; SH.set('f', list.f); $$('[data-f]', app).forEach(function (b) { var s = b.dataset.f === list.f; b.classList.toggle('is-on', s); b.setAttribute('aria-pressed', s); }); return paintList(); }
     if (d.view) { list.view = d.view; SH.set('view', list.view); $$('[data-view]', app).forEach(function (b) { var s = b.dataset.view === list.view; b.classList.toggle('is-on', s); b.setAttribute('aria-pressed', s); }); return paintList(); }
-    if (d.today) { sel = today(); if (location.hash === '#/month') { e.preventDefault(); route(); } return; }
+    if (d.today) { sel = today(); if (location.hash === '#/month' || !location.hash.replace(/^#\/?/, '')) { e.preventDefault(); route(); } return; }
     if (d.pick) { sel = fromIso(d.pick); return; }
     if (el.id === 'icsBtn') return ics();
   });
@@ -242,11 +242,12 @@
 
   function route() {
     var parts = location.hash.replace(/^#\/?/, '').split('/');
+    if (!parts[0]) parts = ['month'];   /* the calendar is the opening page */
     SH.navActive(parts[0]);
     if (parts[0] === 'month') renderMonth(parts);
     else if (parts[0] === 'miqaats') renderList();
     else if (parts[0] === 'convert') renderConvert();
-    else renderToday();
+    else renderToday();   /* #/today */
     window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', route);
