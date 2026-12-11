@@ -97,3 +97,21 @@ i.dot-night { background: #3d3570; }
 
 /* Reference link under an entry */
 .ref-link { display: inline-block; margin-top: 4px; font-size: .85rem; font-weight: 600; white-space: nowrap; }
+
+/* Reminders */
+.rem { margin-top: 6px; font-size: .88rem; }
+.rem summary { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--card); color: var(--green-2); font-weight: 600; cursor: pointer; list-style: none; }
+.rem summary::-webkit-details-marker { display: none; }
+.rem summary:hover, .rem[open] summary { border-color: var(--gold); }
+.rem-menu { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.rem-menu a, .rem-menu button { display: inline-flex; align-items: center; min-height: 40px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 12px;
+  background: #fff; color: var(--ink); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+.rem-menu a:hover, .rem-menu button:hover { border-color: var(--gold); }
+.rem-all { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 14px; margin: 4px 0 16px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: #fffaf0; }
+.rem-all > b { flex: 1 1 100%; display: inline-flex; align-items: center; gap: 6px; }
+.rem-all label { display: grid; gap: 4px; font-weight: 600; font-size: .86rem; }
+.rem-all select { min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; font: inherit; }
+.rem-all .btn { min-height: 44px; padding: 8px 16px; font-size: .92rem; }
+.rem-all p { flex: 1 1 100%; margin: 0; font-size: .85rem; }
+@media print { .rem, .rem-all { display: none !important; } }

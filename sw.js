@@ -1,7 +1,7 @@
 /* Miqaat Calendar service worker. Bump VERSION to drop old caches.
    Network first (a new deploy shows at once), cache as the offline fallback. */
-var VERSION = 'mc-v6';
-var SHELL = ['./', 'index.html', 'css/styles.css', 'css/app.css', 'js/config.js', 'js/hijri.js', 'js/miqaats.js', 'js/live.js', 'js/shell.js', 'js/app.js',
+var VERSION = 'mc-v8';
+var SHELL = ['./', 'index.html', 'css/styles.css', 'css/app.css', 'js/config.js', 'js/hijri.js', 'js/miqaats.js', 'js/live.js', 'js/shell.js', 'js/app.js', 'js/analytics.js',
   'manifest.webmanifest', 'assets/icon.svg', 'assets/icon-192.png', 'assets/icon-512.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));

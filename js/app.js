@@ -46,9 +46,22 @@
     return '<span class="tag tag-' + q.k + '">' + LABEL[q.k] + '</span>' + (q.n && q.k !== 'night' ? '<span class="tag tag-night">Night</span>' : '');
   }
   function when(q, g) { return q.n ? 'After Maghrib on ' + gShort(g) : gShort(g); }
-  function item(q, g, extra) {
+  /* Reminder menu for one miqaat on Gregorian day g: Google Calendar link or a calendar file with an alert. */
+  var BELL = '<svg class="ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>';
+  function d8(g) { return iso(g).replace(/-/g, ''); }
+  function evTitle(q) { return q.t + (q.n ? ' (after Maghrib)' : ''); }
+  function evText(q, g) { var h = toH(g); return q.d + ' ' + mName(q.m) + ' ' + h.y + ' H' + (q.x ? ' — ' + q.x : ''); }
+  function remind(q, g) {
+    if (!g) return '';
+    var url = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(evTitle(q)) + '&dates=' + d8(g) + '/' + d8(addDays(g, 1)) +
+      '&details=' + encodeURIComponent(evText(q, g) + '\n' + location.origin + location.pathname);
+    return '<details class="rem"><summary>' + BELL + ' Remind me</summary><div class="rem-menu">' +
+      '<a target="_blank" rel="noopener" href="' + esc(url) + '">Google Calendar</a>' +
+      '<button type="button" data-rem="' + q.i + '" data-g="' + iso(g) + '">Phone or Outlook calendar (.ics)</button></div></details>';
+  }
+  function item(q, g, extra, rg) {
     return '<li class="mq mq-' + q.k + '"><div><b>' + esc(q.t) + '</b>' + (q.x ? '<span>' + esc(q.x) + '</span>' : '') + (q.r ? '<a class="ref-link" target="_blank" rel="noopener" href="' + esc(q.r) + '">Reference ↗</a>' : '') +
-      (q.y ? '<span>' + q.y + ' H</span>' : '') + (g ? '<span class="mq-when">' + esc(when(q, g)) + (extra || '') + '</span>' : '') +
+      (q.y ? '<span>' + q.y + ' H</span>' : '') + (g ? '<span class="mq-when">' + esc(when(q, g)) + (extra || '') + '</span>' : '') + remind(q, rg || g) +
       '</div><div class="tags">' + tags(q) + '</div></li>';
   }
 
@@ -86,7 +99,7 @@
   function dayPanel(c) {
     var list = on(c.h);
     return '<h2>' + esc(hLong(c.h)) + '</h2><p class="muted">' + esc(gLong(c.g)) + '</p>' +
-      (list.length ? '<ul class="mqs">' + list.map(function (q) { return item(q, q.n ? c.g : null); }).join('') + '</ul>' : '<p class="note small">No miqaat is listed for this day.</p>');
+      (list.length ? '<ul class="mqs">' + list.map(function (q) { return item(q, q.n ? c.g : null, '', c.g); }).join('') + '</ul>' : '<p class="note small">No miqaat is listed for this day.</p>');
   }
   function renderMonth(parts) {
     var t = today(), th = toH(t), mode = parts[1] === 'g' ? 'g' : 'h', y, m;
@@ -147,7 +160,11 @@
       '<div class="view-bar"><p class="muted" id="mqCount"></p><div class="seg views" role="group" aria-label="View">' +
       [['list', 'List'], ['table', 'Table']].map(function (v) {
         return '<button type="button" class="opt' + (list.view === v[0] ? ' is-on' : '') + '" data-view="' + v[0] + '" aria-pressed="' + (list.view === v[0]) + '">' + v[1] + '</button>';
-      }).join('') + '</div><button type="button" class="btn" id="icsBtn">Add to my calendar (.ics)</button></div><div id="mqOut"></div></div>';
+      }).join('') + '</div></div>' +
+      '<div class="rem-all"><b>' + BELL + ' Reminders for this list</b><label>For<select id="icsYears"><option value="1">' + list.y + ' H only</option><option value="3">3 years, from ' + list.y + ' H</option><option value="5">5 years, from ' + list.y + ' H</option></select></label>' +
+      '<label>Alert<select id="icsAlert"><option value="eve">The evening before</option><option value="morn">That morning</option><option value="3d">3 days before</option><option value="none">No alert</option></select></label>' +
+      '<button type="button" class="btn" id="icsBtn">Add to my calendar (.ics)</button>' +
+      '<p class="muted small">Saves the miqaats shown below as a calendar file. Open it on your phone or computer to add them, with alerts, to your own calendar.</p></div><div id="mqOut"></div></div>';
     paintList();
   }
   function paintList() {
@@ -166,28 +183,42 @@
     rs.forEach(function (r) {
       if (r.q.m !== cur) { if (cur) html += '</ul>'; cur = r.q.m; html += '<h2 class="mq-month"><a href="#/month/' + list.y + '/' + cur + '">' + esc(mName(cur)) + '</a></h2><ul class="mqs dated">'; }
       html += '<li class="mq mq-' + r.q.k + '"><span class="mq-day">' + r.q.d + '</span><div><b>' + esc(r.q.t) + '</b>' + (r.q.x ? '<span>' + esc(r.q.x) + '</span>' : '') + (r.q.r ? '<a class="ref-link" target="_blank" rel="noopener" href="' + esc(r.q.r) + '">Reference ↗</a>' : '') +
-        '<span class="mq-when">' + (r.g ? esc(when(r.q, r.g)) : 'This month has 29 days in ' + list.y + ' H') + '</span></div><div class="tags">' + tags(r.q) + '</div></li>';
+        '<span class="mq-when">' + (r.g ? esc(when(r.q, r.g)) : 'This month has 29 days in ' + list.y + ' H') + '</span>' + remind(r.q, r.g) + '</div><div class="tags">' + tags(r.q) + '</div></li>';
     });
     out.innerHTML = html + '</ul>';
   }
-  function ics() {
-    var rs = rows().filter(function (r) { return r.g; });
-    function d8(g) { return iso(g).replace(/-/g, ''); }
-    function clean(s) { return String(s).replace(/([,;\\])/g, '\\$1'); }
-    var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Miqaat Calendar//EN', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Miqaats ' + list.y + ' H'];
-    rs.forEach(function (r) {
-      lines.push('BEGIN:VEVENT', 'UID:mq-' + list.y + '-' + r.q.i + '@miqaat-calendar', 'DTSTAMP:' + d8(today()) + 'T000000Z',
-        'DTSTART;VALUE=DATE:' + d8(r.g), 'DTEND;VALUE=DATE:' + d8(addDays(r.g, 1)),
-        'SUMMARY:' + clean(r.q.t + (r.q.n ? ' (after Maghrib)' : '')),
-        'DESCRIPTION:' + clean(r.q.d + ' ' + mName(r.q.m) + ' ' + list.y + ' H' + (r.q.x ? ' — ' + r.q.x : '')), 'TRANSP:TRANSPARENT', 'END:VEVENT');
-    });
-    lines.push('END:VCALENDAR');
+  /* Calendar files. Hijri dates fall on a different Gregorian day each year, so every year is written out as its own events. */
+  var ALERTS = { eve: '-PT6H', morn: 'PT7H', '3d': '-P2DT15H' };   /* from the start of the day: 6 pm the day before, 7 am, 9 am three days before */
+  function icsClean(s) { return String(s).replace(/([,;\\])/g, '\\$1').replace(/\n/g, '\\n'); }
+  function icsEvent(q, g, alert) {
+    var out = ['BEGIN:VEVENT', 'UID:mq-' + d8(g) + '-' + q.i + '@miqaat-calendar', 'DTSTAMP:' + d8(today()) + 'T000000Z',
+      'DTSTART;VALUE=DATE:' + d8(g), 'DTEND;VALUE=DATE:' + d8(addDays(g, 1)), 'SUMMARY:' + icsClean(evTitle(q)), 'DESCRIPTION:' + icsClean(evText(q, g)), 'TRANSP:TRANSPARENT'];
+    if (ALERTS[alert]) out.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsClean(evTitle(q)), 'TRIGGER:' + (q.n && alert === 'eve' ? 'PT9H' : ALERTS[alert]), 'END:VALARM');
+    return out.concat('END:VEVENT');
+  }
+  function icsSave(name, title, events) {
+    var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Miqaat Calendar//EN', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:' + icsClean(title)].concat(events, 'END:VCALENDAR');
     var a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/calendar' }));
-    a.download = 'miqaats-' + list.y + 'H.ics';
+    a.download = name + '.ics';
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
-    SH.toast(rs.length + ' miqaats saved as a calendar file.');
+  }
+  function ics() {
+    var years = +($('#icsYears') || {}).value || 1, alert = ($('#icsAlert') || {}).value || 'eve', y0 = list.y, ev = [], n = 0;
+    for (var k = 0; k < years; k++) {
+      list.y = y0 + k;
+      rows().forEach(function (r) { if (r.g) { ev = ev.concat(icsEvent(r.q, r.g, alert)); n++; } });
+    }
+    list.y = y0;
+    if (!n) return SH.toast('Nothing to save. Change the filter first.');
+    icsSave('miqaats-' + y0 + 'H' + (years > 1 ? '-' + (y0 + years - 1) + 'H' : ''), 'Miqaats ' + y0 + (years > 1 ? '–' + (y0 + years - 1) : '') + ' H', ev);
+    SH.toast(n + ' reminders saved as a calendar file.');
+  }
+  function icsOne(i, g) {
+    var q = ALL[i]; if (!q || !g) return;
+    icsSave(q.t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50) + '-' + iso(g), q.t, icsEvent(q, g, 'eve'));
+    SH.toast('Saved. Open the file to add the reminder to your calendar.');
   }
 
   /* ---------------------------------------------------------- converter */
@@ -218,8 +249,9 @@
 
   /* ------------------------------------------------------------- events */
   app.addEventListener('click', function (e) {
-    var el = e.target.closest('[data-day],[data-up],[data-year],[data-f],[data-view],[data-today],[data-pick],#icsBtn'); if (!el) return;
+    var el = e.target.closest('[data-day],[data-up],[data-year],[data-f],[data-view],[data-today],[data-pick],[data-rem],#icsBtn'); if (!el) return;
     var d = el.dataset;
+    if (d.rem) return icsOne(+d.rem, fromIso(d.g));
     if (d.day) {
       sel = fromIso(d.day);
       $$('.cal-day', app).forEach(function (b) { var s = b === el; b.classList.toggle('is-sel', s); b.setAttribute('aria-pressed', s); });
